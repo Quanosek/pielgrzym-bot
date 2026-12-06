@@ -64,15 +64,18 @@ Bot publikuje powiadomienia w postaci sformatowanych kart (embedów Discord) w j
 - **Tytuł embeda:** `Opublikowano nowy film! 🎬` z bezpośrednim linkiem do filmu (`https://www.youtube.com/watch?v=...`).
 - **Opis:** Pełny, zdekodowany z encji HTML tytuł filmu.
 - **Miniatura:** Okładka filmu pobrana z YouTube, prezentowana jako miniatura embeda.
-- **Pola:** Znacznik daty i godziny publikacji Discorda (`<t:timestamp:f>`).
+- **Pola:** `Data dodania` z pełną datą publikacji i czasem względnym Discorda (`<t:timestamp:F> • <t:timestamp:R>`).
 - **Podsumowanie po 45 minutach:** Bot planuje dodatkowe podsumowanie z liczbą wyświetleń, polubień i komentarzy; przy późnym wykryciu filmu uruchamia je od razu. Timer nie przetrwa restartu.
 
 ### Powiadomienie o nowym komentarzu
 
-- **Nagłówek:** Tytuł filmu, pod którym pojawił się komentarz.
-- **Tytuł embeda:** `Nowy komentarz od: <Autor>` z linkiem do filmu.
-- **Treść:** Zdekodowana treść komentarza z zachowaniem limitów znaków Discorda (do 4096 znaków).
-- **Znak czasu:** Dokładna data publikacji komentarza.
+- **Nagłówek:** Nazwa i awatar autora komentarza.
+- **Tytuł embeda:** `Dodano nowy komentarz! 💬` albo `Dodano nową odpowiedź na komentarz! ↩️`, z linkiem prowadzącym bezpośrednio do komentarza pod filmem.
+- **Kolor:** Czerwony dla komentarzy autora kanału, a w pozostałych przypadkach osobne kolory dla komentarzy i odpowiedzi.
+- **Treść:** Oryginalna treść komentarza w polskim cudzysłowie `„…”`. Każde przejście do nowej linii jest zastępowane średnikiem i spacją (`; `), a pozostałe znaki, w tym średniki wpisane przez autora, pozostają bez zmian. Encje HTML są dekodowane, a z linków pozostaje ich tekst.
+- **Odpowiedź na komentarz:** Przy odpowiedziach pole z autorem i cytatem komentarza nadrzędnego, formatowanym tak samo jak treść.
+- **Pola:** `Film` z linkiem do filmu oraz `Data dodania` z pełną datą i czasem względnym Discorda.
+- **Limity Discorda:** Treść komentarza może mieć do 4096 znaków, a pole z komentarzem nadrzędnym do 1024 znaków. Dłuższy tekst jest ucinany i kończony polskim wielokropkiem `…` przed zamykającym cudzysłowem.
 
 ---
 

@@ -5,7 +5,9 @@ const { getYouTubeConfig, isQuotaError } = require('../config/youtube')
 const DataStore = require('../utils/yt-cache')
 const runGuildTask = require('../utils/yt-task')
 
-const EMBED_DESCRIPTION_LIMIT = 4096 - 5
+const EMBED_DESCRIPTION_LIMIT = 4096
+const EMBED_FIELD_VALUE_LIMIT = 1024
+const PARENT_QUOTE_PREFIX = '> '
 const MAX_TRACKED_COMMENT_IDS = 10000
 const FULL_SCAN_MAX_VIDEOS = 100 // Include the latest videos regardless of age
 const FULL_SCAN_AGE_DAYS = 60 // Include all videos within this age limit
@@ -422,12 +424,13 @@ class YTCommentsMonitor {
     const fields = []
 
     if (isReply) {
-      const parentPreviewRaw = this._formatCommentText(item.parentText || '')
-      const parentPreview = parentPreviewRaw.length > 200 ? parentPreviewRaw.substring(0, 200) + '...' : parentPreviewRaw
+      const parentText = this._formatCommentText(item.parentText || '')
 
       fields.push({
         name: `Odpowiedź na komentarz: ${item.parentAuthor}`,
-        value: parentPreview ? `> ${parentPreview}` : '*(brak treści)*',
+        value: parentText
+          ? PARENT_QUOTE_PREFIX + this._quoteCommentText(parentText, EMBED_FIELD_VALUE_LIMIT - PARENT_QUOTE_PREFIX.length)
+          : '*(brak treści)*',
       })
     }
 
@@ -442,7 +445,7 @@ class YTCommentsMonitor {
       })
       .setTitle(title)
       .setURL(`https://www.youtube.com/watch?v=${videoId}&lc=${commentId}`)
-      .setDescription(`"${commentText}"`)
+      .setDescription(this._quoteCommentText(commentText, EMBED_DESCRIPTION_LIMIT))
       .addFields(fields)
 
     const guild = this.client.guilds.cache.get(this.guildId)
@@ -458,11 +461,18 @@ class YTCommentsMonitor {
   }
 
   _formatCommentText(textDisplay) {
-    const decoded = he
-      .decode(textDisplay || '')
-      .replace(/<a[^>]*>(.*?)<\/a>/gi, '$1')
-      .replace(/(<br\s*\/?>\s*)+/gi, '; ')
-    return decoded.length > EMBED_DESCRIPTION_LIMIT ? decoded.substring(0, EMBED_DESCRIPTION_LIMIT) + '...' : decoded
+    // YouTube renders each line break as <br>, sometimes followed by a raw newline
+    const withoutLinks = (textDisplay || '').replace(/<a[^>]*>(.*?)<\/a>/gi, '$1').replace(/<br\s*\/?>(?:\r\n|\r|\n)?|\r\n|\r|\n/gi, '; ')
+    return he.decode(withoutLinks)
+  }
+
+  _quoteCommentText(text, limit) {
+    const quoted = `„${text}”`
+    if (quoted.length <= limit) return quoted
+
+    let truncated = text.slice(0, limit - 3)
+    if (/[\uD800-\uDBFF]$/.test(truncated)) truncated = truncated.slice(0, -1)
+    return `„${truncated}…”`
   }
 
   _formatDiscordTimestamp(dateInput) {

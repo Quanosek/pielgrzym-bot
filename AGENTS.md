@@ -251,6 +251,9 @@ If a newly discovered upload is already older than 45 minutes, its summary runs 
 - Stop thread pagination when a page's last top-level ID was already seen before the scan.
   A single shared baseline `Set` is built per guild scan rather than copying up to 10,000 IDs for every video.
 - Deduplicate by comment ID, suppress comments before setup, sort notifications oldest-first.
+- Notification text keeps the original comment: only each line break (`<br>` with an optional raw newline, or a raw newline) becomes `; `.
+  Decode HTML entities, keep link text, and never trim or remove the author's characters, including semicolons.
+  Wrap text in Polish quotes `„…”`; truncate with `…` only above Discord limits (4096 description, 1024 parent field including `> `).
 - Old videos first use `videos.list` batches of 50 IDs to compare `commentCount`.
   When counts match, check the newest top-level comment ID to detect replacement/deletion with equal counts.
   Compare `snippet.topLevelComment.id`, NOT the thread resource's `id`.
